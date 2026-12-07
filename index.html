@@ -174,7 +174,7 @@ aside h3:first-child{margin-top:0}
 
 /* table identity */
 #felt{position:relative}
-#wm{position:absolute;top:9%;left:0;right:0;text-align:center;font-family:var(--display);font-size:22px;letter-spacing:2px;color:#ffffff59;pointer-events:none}
+#wm{position:absolute;top:2%;left:0;right:0;text-align:center;font-family:var(--display);font-size:18px;letter-spacing:2px;color:#ffffff59;pointer-events:none}
 #table.losers #felt{background:radial-gradient(#2c6aa3,#16385c)}
 #table.losers #rail{background:linear-gradient(135deg,var(--wool) 25%,transparent 25%) -8px 0/16px 16px,linear-gradient(225deg,var(--wool) 25%,transparent 25%) -8px 0/16px 16px,linear-gradient(315deg,var(--wool) 25%,transparent 25%) 0 0/16px 16px,linear-gradient(45deg,var(--wool) 25%,transparent 25%) 0 0/16px 16px,#1d3f66}
 #tname{font-size:16px;color:var(--wool);background:var(--pine-deep);padding:4px 10px;border-radius:8px;z-index:3}
@@ -256,7 +256,7 @@ const qs = new URLSearchParams(location.search);
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: (k) => { try { localStorage.removeItem(k); } catch (e) {} } };
 let token = qs.get('t') || store.get('hhh_token');
 const hostKey = qs.get('host');
-let S = null, viewTid = null, autoWatch = false, muted = store.get('hhh_mute') === '1';
+let S = null, viewTid = null, autoWatch = false, muted = store.get('hhh_mute') !== '0';
 let aKey = '', raiseTo = 0, tLeft = 0, tAt = 0, wasTurn = false, bluffSeen = 0, lastFeed = -1, resultsShown = false, boardKey = '', boardLen = 0, boardHand = 0, modalKind = '';
 const cache = {};
 const put = (sel, html) => { if (cache[sel] !== html) { cache[sel] = html; $(sel).innerHTML = html; } };
@@ -327,7 +327,7 @@ function renderLobby() {
       <li>Everyone starts with ${fmt(S.settings.startStack)} chips. Blinds go up every ${S.settings.levelMinutes} minutes.</li>
       <li>Top 3 win a prize (50% / 30% / 20%).</li>
       <li>Fold the best hand to a bluff after the flop and you get a <b>strike</b>: put on one extra piece of clothing.</li>
-      <li>Knocked out? You move to the Naughty List table with unlimited rebuys. Best profit there wins the consolation prize.</li>
+      <li>Knocked out? You move to the Naughty List table with unlimited rebuys. Best profit there wins the consolation prize. No strikes at that table.</li>
       <li>You have ${S.settings.actionSeconds} seconds per decision. New to poker? Open "How to play".</li>
     </ul>
     ${S.you.isHost ? '<button class="big-btn" data-a="host" data-cmd="start">Deal the first hand</button>' : ''}
@@ -524,7 +524,7 @@ function showHelp() {
     <h3>The strike rule</h3>
     <p>After the flop, if someone bets, everybody folds, and the best hand that folded was better than the bettor's hand at that moment, it was a bluff. The cards are revealed, the bluffer gets a point on the bluff board, and the player who folded the best hand gets a strike. Every strike means one extra piece of clothing of your choice.</p>
     <h3>Knocked out?</h3>
-    <p>You move to the Naughty List table with ${fmt(S ? S.settings.losers.buyin : 10000)} fresh chips, fixed blinds and unlimited automatic rebuys. When the main event ends, the best profit (chips minus buy-ins) wins the consolation prize. Strikes count there too.</p>
+    <p>You move to the Naughty List table with ${fmt(S ? S.settings.losers.buyin : 10000)} fresh chips, fixed blinds and unlimited automatic rebuys. When the main event ends, the best profit (chips minus buy-ins) wins the consolation prize. The strike rule does not apply at this table.</p>
     <h3>Hand rankings, best first</h3>
     <div class="rank">${rows.map((r) => `<div>${r[0]}</div><div>${ex(r[1])}</div>`).join('')}</div>
     <h3>Switching laptop or browser?</h3>

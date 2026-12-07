@@ -277,9 +277,9 @@ function winByFold(t, wid) {
   const pot = potTotal(h), w = S.players[wid];
   w.stack += pot;
   h.result = { type: 'fold', winners: { [wid]: pot }, hands: {}, text: `${w.name} wins ${fmt(pot)}`, bluff: null };
-  // The strike rule: postflop, the winner bet or raised, everyone folded, and the best
+  // The strike rule (main event only, not at the Naughty List table): postflop, the winner bet or raised, everyone folded, and the best
   // hand that folded to that bet was (right then) better than the winner's hand.
-  if (h.street >= 1 && h.lastAggr === wid) {
+  if (t.group === 'main' && h.street >= 1 && h.lastAggr === wid) {
     const cands = h.order.filter((id) => h.ps[id].folded && h.ps[id].foldStreet === h.street && h.ps[id].foldSeq > h.aggrSeq);
     const we = evalHand(h.ps[wid].hole.concat(h.board));
     let best = null;

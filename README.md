@@ -37,7 +37,7 @@ Needs a Business or Cloud plan (those have "Node.js web app"). On a VPS it also 
 - 15 players start at two tables (8 and 7). Tables are rebalanced and merge into a final table at 9 players.
 - 20 seconds per decision, then an automatic check or fold. Players who are offline fold after 3 seconds and keep paying blinds.
 - Strike rule: after the flop, a player bets or raises, everyone folds, and the best hand that folded to that bet was better at that moment (as if it were a showdown) than the bettor's hand. Cards are revealed with confetti, the bluffer gets a point, the player who folded the best hand gets a strike.
-- Naughty List table: knocked-out players get 10,000 chips, fixed blinds 100/200 (ante 25), automatic unlimited rebuys. Best profit (chips minus buy-ins) when the main event ends wins the consolation prize. The top 3 of the main event cannot win it.
+- Naughty List table: knocked-out players get 10,000 chips, fixed blinds 100/200 (ante 25), automatic unlimited rebuys. Best profit (chips minus buy-ins) when the main event ends wins the consolation prize. The top 3 of the main event cannot win it. The strike rule does not apply at this table.
 - Cards are shuffled with Node's cryptographic random generator. Hole cards are only ever sent to their owner.
 
 ## Changing things
