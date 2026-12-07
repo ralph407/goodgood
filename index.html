@@ -49,7 +49,7 @@ header::after{content:'';position:absolute;left:0;right:0;bottom:-10px;height:10
 .grow{flex:1}
 .hbtn{background:#ffffff14;border:1px solid #ffffff33;color:var(--wool);padding:7px 12px;border-radius:8px;font-size:14px;font-weight:600}
 .hbtn:hover{background:#ffffff26}
-main{display:grid;grid-template-columns:minmax(0,1fr) 310px;min-height:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
 #stage{display:flex;flex-direction:column;min-height:0;padding:6px 10px 10px}
 #tableArea{flex:1;min-height:0;display:grid;place-items:center;position:relative}
 #tname{position:absolute;top:4px;left:8px;font-family:var(--display);font-size:15px;color:#cfc3a8}
@@ -78,7 +78,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 310px;min-height:0}
 .plate .wear{font-size:13px;line-height:1.1;letter-spacing:-2px}
 .seat.me .plate{border-color:var(--wool)}
 .seat.turn .plate{border-color:var(--mustard);box-shadow:0 0 0 3px #e0a82e66}
-.seat.folded{opacity:.45}
+.seat.folded{opacity:.75;filter:grayscale(.7)}
 .seat.idle .cards{visibility:hidden}
 .seat.off .nm::after{content:' (away)';font-weight:400;font-size:11px}
 .seat.win .plate{background:#5d4a12;border-color:var(--mustard)}
@@ -171,6 +171,34 @@ aside h3:first-child{margin-top:0}
 .podium b{display:block;font-size:19px;margin:4px 0}
 #offline{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:60;background:#ff5d5d;color:#fff;padding:8px 16px;border-radius:8px;font-weight:800}
 @media (max-width:900px){main{grid-template-columns:1fr}aside{display:none}#dock{grid-template-columns:1fr}#hint{border:0}}
+
+/* table identity */
+#felt{position:relative}
+#wm{position:absolute;top:9%;left:0;right:0;text-align:center;font-family:var(--display);font-size:22px;letter-spacing:2px;color:#ffffff59;pointer-events:none}
+#table.losers #felt{background:radial-gradient(#2c6aa3,#16385c)}
+#table.losers #rail{background:linear-gradient(135deg,var(--wool) 25%,transparent 25%) -8px 0/16px 16px,linear-gradient(225deg,var(--wool) 25%,transparent 25%) -8px 0/16px 16px,linear-gradient(315deg,var(--wool) 25%,transparent 25%) 0 0/16px 16px,linear-gradient(45deg,var(--wool) 25%,transparent 25%) 0 0/16px 16px,#1d3f66}
+#tname{font-size:16px;color:var(--wool);background:var(--pine-deep);padding:4px 10px;border-radius:8px;z-index:3}
+#tname.losers{background:#1d3f66}
+/* live mini tables of the other tables */
+.mini{margin:0 0 14px;cursor:pointer;border:1px solid #ffffff1c;border-radius:10px;padding:6px 6px 4px;background:#ffffff08}
+.mini:hover{background:#ffffff14}
+.mhead{font-family:var(--display);font-size:11px;color:var(--mustard)}
+.mini.losers .mhead{color:#9cc8f5}
+.marea{position:relative;height:168px}
+.mfelt{position:absolute;inset:24% 19%;border-radius:999px;background:radial-gradient(#1b6a47,#11442f);border:4px solid var(--cran);box-shadow:0 0 0 2px var(--wool);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.mini.losers .mfelt{background:radial-gradient(#2c6aa3,#16385c);border-color:#1d3f66}
+.mb{display:flex;gap:2px;min-height:22px}
+.mpot{font-family:var(--display);font-size:9px;color:var(--mustard)}
+.card.xs{width:17px;height:23px;border-radius:3px;box-shadow:none}.card.xs b{font-size:10px}.card.xs i{font-size:9px}
+.mseat{position:absolute;transform:translate(-50%,-50%);background:var(--pine-deep);border:1px solid #ffffff38;border-radius:6px;padding:1px 4px;line-height:1.15;text-align:center;max-width:74px;white-space:nowrap;overflow:hidden}
+.mseat b{display:block;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.mseat span{color:var(--mustard);font-family:var(--display);font-size:9px}
+.mseat em{display:block;font-style:normal}
+.mseat.turn{border-color:var(--mustard);box-shadow:0 0 0 2px #e0a82e88}
+.mseat.folded{opacity:.5}
+.mseat.win{background:#5d4a12;border-color:var(--mustard)}
+.mseat.you{border-color:var(--wool)}
+.mcap{font-size:11.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d7ccb4;min-height:15px}
 </style>
 </head>
 <body>
@@ -204,13 +232,13 @@ aside h3:first-child{margin-top:0}
       <div id="tableArea">
         <div id="tname"></div>
         <div id="table">
-          <div id="rail"><div id="felt"><div id="board"></div><div id="pot"></div><div id="msg"></div></div></div>
+          <div id="rail"><div id="felt"><div id="wm"></div><div id="board"></div><div id="pot"></div><div id="msg"></div></div></div>
           <div id="seats"></div>
         </div>
       </div>
       <div id="dock"><div id="hint"></div><div id="actions"></div></div>
     </section>
-    <aside id="side"></aside>
+    <aside><div id="minis"></div><div id="side"></div></aside>
   </main>
 </div>
 
@@ -228,7 +256,7 @@ const qs = new URLSearchParams(location.search);
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, del: (k) => { try { localStorage.removeItem(k); } catch (e) {} } };
 let token = qs.get('t') || store.get('hhh_token');
 const hostKey = qs.get('host');
-let S = null, viewTid = null, muted = store.get('hhh_mute') === '1';
+let S = null, viewTid = null, autoWatch = false, muted = store.get('hhh_mute') === '1';
 let aKey = '', raiseTo = 0, tLeft = 0, tAt = 0, wasTurn = false, bluffSeen = 0, lastFeed = -1, resultsShown = false, boardKey = '', boardLen = 0, boardHand = 0, modalKind = '';
 const cache = {};
 const put = (sel, html) => { if (cache[sel] !== html) { cache[sel] = html; $(sel).innerHTML = html; } };
@@ -270,18 +298,23 @@ async function loop() {
 // ---------------------------------------------------------------- render
 function render() {
   const L = S.level, lobby = S.phase === 'lobby';
-  $('#lvN').textContent = lobby ? 'Waiting to start' : 'Level ' + L.n;
-  $('#lvB').textContent = lobby ? '' : `${fmt(L.sb)}/${fmt(L.bb)}`;
-  $('#lvA').textContent = lobby ? '' : 'ante ' + fmt(L.ante);
+  const lose = S.you.group === 'losers' && S.phase === 'running', LB = S.settings.losers;
+  $('#lvN').textContent = lobby ? 'Waiting to start' : lose ? 'Your table (Naughty List)' : 'Level ' + L.n;
+  $('#lvB').textContent = lobby ? '' : lose ? `${fmt(LB.sb)}/${fmt(LB.bb)}` : `${fmt(L.sb)}/${fmt(L.bb)}`;
+  $('#lvA').textContent = lobby ? '' : 'ante ' + fmt(lose ? LB.ante : L.ante);
   const mm = Math.floor(L.left / 60000), ss = String(Math.floor(L.left / 1000) % 60).padStart(2, '0');
-  $('#lvNext').textContent = S.phase === 'running' ? (S.paused ? 'Paused' : `Next ${fmt(L.next.sb)}/${fmt(L.next.bb)} in ${mm}:${ss}`) : S.phase === 'lobby' ? '' : 'Game over';
+  $('#lvNext').textContent = S.phase === 'running' ? (S.paused ? 'Paused' : lose ? `Main event: level ${L.n} (${fmt(L.sb)}/${fmt(L.bb)}), next in ${mm}:${ss}` : `Next ${fmt(L.next.sb)}/${fmt(L.next.bb)} in ${mm}:${ss}`) : S.phase === 'lobby' ? '' : 'Game over';
   $('#prize').textContent = S.prizePool ? `Prizes €${fmt(S.payouts[0])} / €${fmt(S.payouts[1])} / €${fmt(S.payouts[2])}` : '';
   $('#hostBtn').hidden = !S.you.isHost;
   $('#resBtn').hidden = S.phase !== 'finished';
   $('#muteBtn').textContent = muted ? 'Sound off' : 'Sound on';
   $('#lobby').hidden = !lobby; $('#tableArea').hidden = lobby; $('#dock').hidden = lobby;
+  // Alone at the Naughty List? Watch the main event on the big table until someone joins.
+  const ownT = S.tables.find((x) => x.id === S.you.tableId);
+  if (S.phase === 'running' && S.you.group === 'losers' && ownT && ownT.n < 2 && !viewTid) { const m = S.tables.find((x) => x.group === 'main'); if (m) { viewTid = m.id; autoWatch = true; } }
+  if (autoWatch && (!ownT || ownT.n >= 2)) { viewTid = null; autoWatch = false; aKey = ''; }
   if (lobby) renderLobby(); else { renderTable(); renderDock(); }
-  renderSide(); events();
+  renderMinis(); renderSide(); events();
 }
 
 function renderLobby() {
@@ -305,6 +338,7 @@ function renderTable() {
   const t = S.table;
   if (!t) { put('#seats', ''); put('#pot', ''); put('#msg', 'No table to show right now.'); put('#tname', ''); $('#board').innerHTML = ''; boardKey = ''; return; }
   put('#tname', esc(t.name) + (t.mine ? '' : ' (watching)') + `, blinds ${fmt(t.blinds.sb)}/${fmt(t.blinds.bb)}`);
+  $('#table').className = t.group; $('#tname').className = t.group; put('#wm', esc(t.group === 'losers' ? 'Naughty List' : t.name));
   const seats = t.seats, n = seats.length, mi = Math.max(0, seats.findIndex((s) => s.id === S.you.id));
   let html = '';
   seats.forEach((s, i) => {
@@ -313,7 +347,7 @@ function renderTable() {
     const me = s.id === S.you.id;
     const cls = ['seat', me && 'me', s.folded && 'folded', t.toAct === s.id && 'turn', s.win && 'win', !s.on && 'off', !s.inHand && 'idle'].filter(Boolean).join(' ');
     const cards = s.cards === 'back' ? card('back', 'sm') + card('back', 'sm') : s.cards ? s.cards.map((c) => card(c, me ? '' : 'sm')).join('') : '';
-    const tag = s.win ? `${s.hand ? esc(s.hand) + ' ' : ''}+${fmt(s.win)}` : esc(s.hand || s.last || (t.stage === 'betting' && s.inHand ? (s.sb ? 'Small blind' : s.bb ? 'Big blind' : '') : ''));
+    const tag = s.win ? `${s.hand ? esc(s.hand) + ' ' : ''}+${fmt(s.win)}` : esc(s.hand || s.last || (t.stage === 'betting' && s.inHand && !t.board.length ? (s.sb ? 'Small blind' : s.bb ? 'Big blind' : '') : ''));
     html += `<div class="${cls}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%"><div class="cards">${cards}</div><div class="plate"><div class="nm">${esc(s.name)}${s.btn ? '<span class="dl" title="Dealer button">D</span>' : ''}</div><div class="st">${s.allin ? 'ALL-IN' : fmt(s.stack)}</div>${s.strikes ? `<div class="wear" title="${s.strikes} strike(s)">${wear(s.strikes)}</div>` : ''}<div class="tbar"><i></i></div></div>${tag ? `<div class="tag">${tag}</div>` : ''}</div>`;
     if (s.bet > 0) html += `<div class="bet" style="left:${bx.toFixed(1)}%;top:${by.toFixed(1)}%">${fmt(s.bet)}</div>`;
   });
@@ -334,6 +368,7 @@ function statusText() {
   if (S.phase === 'finished') return 'The game is over. Open "Results" to see who won what.';
   if (S.phase === 'finishing') return 'The main event is over. Last hands are finishing.';
   if (!t) return 'You are waiting for a seat.';
+  if (!t.mine && autoWatch) return `You are the first one on the Naughty List. You are watching ${esc(t.name)} until someone joins you.`;
   if (!t.mine) return `You are watching ${esc(t.name)}. <button class="hbtn" data-a="watch" data-id="">Back to my table</button>`;
   const me = t.seats.find((s) => s.id === S.you.id);
   if (t.result) return esc(t.result.text);
@@ -381,18 +416,35 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'rn') setRaise(Number(e.target.value) || A.minTo);
 });
 
+function renderMinis() {
+  const os = S.others || [];
+  if (S.phase === 'lobby' || !os.length) return put('#minis', '');
+  put('#minis', '<h3>Other tables, live (click to watch)</h3>' + os.map((t) => {
+    const n = t.seats.length;
+    const seats = t.seats.map((s, i) => {
+      const ang = (90 + i * 360 / Math.max(n, 1)) * Math.PI / 180, x = 50 + 40 * Math.cos(ang), y = 50 + 40 * Math.sin(ang);
+      const cls = ['mseat', s.folded && 'folded', t.toAct === s.id && 'turn', s.win && 'win', s.id === S.you.id && 'you'].filter(Boolean).join(' ');
+      const cards = Array.isArray(s.cards) ? `<em>${s.cards.map((c) => card(c, 'xs')).join('')}</em>` : '';
+      return `<div class="${cls}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%"><b>${esc(s.name)}${wear(s.strikes)}</b>${cards}<span>${s.allin ? 'ALL-IN' : fmt(s.stack)}</span></div>`;
+    }).join('');
+    const who = t.seats.find((s) => s.id === t.toAct);
+    const cap = t.result ? t.result.text : t.stage === 'idle' ? (n < 2 ? 'Waiting for players' : 'Next hand coming up') : who ? who.name + ' to act' : 'Dealing';
+    return `<div class="mini ${t.group}" data-a="watch" data-id="${t.id === S.you.tableId ? '' : t.id}" title="Click to watch this table"><div class="mhead">${esc(t.name)}${t.mine ? ' (your table)' : ''}, ${fmt(t.blinds.sb)}/${fmt(t.blinds.bb)}</div><div class="marea"><div class="mfelt"><div class="mb">${t.board.map((c) => card(c, 'xs')).join('')}</div>${t.pot ? `<div class="mpot">Pot ${fmt(t.pot)}</div>` : ''}</div>${seats}</div><div class="mcap">${esc(cap)}</div></div>`;
+  }).join(''));
+}
+
 function renderSide() {
   const ps = S.players, you = S.you.id;
   const row = (p, right, extra) => `<tr class="${p.id === you ? 'you' : ''}"><td class="n">${esc(p.name)}${p.on ? '' : ' <span class="dim">(away)</span>'}</td><td>${wear(p.strikes)}</td><td class="r">${right}</td>${extra || ''}</tr>`;
   let html = '';
   if (S.phase !== 'lobby') {
     const main = ps.filter((p) => p.group === 'main').sort((a, b) => b.stack - a.stack);
-    const losers = ps.filter((p) => p.group === 'losers').sort((a, b) => b.net - a.net);
+    const pod = (p) => (p.place && p.place <= 3 ? 1 : 0);
+    const losers = ps.filter((p) => p.group === 'losers').sort((a, b) => pod(a) - pod(b) || b.net - a.net);
     html += `<h3>Main event, ${main.length} left</h3><table class="lb">${main.map((p) => row(p, fmt(p.stack))).join('')}</table>`;
-    if (losers.length) html += `<h3>Naughty List (profit)</h3><table class="lb">${losers.map((p) => row(p, `<span class="${p.net >= 0 ? 'pos' : 'neg'}">${p.net >= 0 ? '+' : ''}${fmt(p.net)}</span>`, `<td class="dim" title="buy-ins">${p.buyins}x</td>`)).join('')}</table>`;
+    if (losers.length) html += `<h3>Naughty List (profit)</h3><table class="lb">${losers.map((p) => (p.place && p.place <= 3) ? row(p, '<span class="dim">3rd place, no shirt</span>', '<td></td>') : row(p, `<span class="${p.net >= 0 ? 'pos' : 'neg'}">${p.net >= 0 ? '+' : ''}${fmt(p.net)}</span>`, `<td class="dim" title="buy-ins">${p.buyins}x</td>`)).join('')}</table>`;
     const bl = ps.filter((p) => p.bluffs).sort((a, b) => b.bluffs - a.bluffs).slice(0, 5);
     if (bl.length) html += `<h3>Best bluffers</h3><table class="lb">${bl.map((p) => `<tr class="${p.id === you ? 'you' : ''}"><td class="n">${esc(p.name)}</td><td class="r">${p.bluffs} bluff${p.bluffs > 1 ? 's' : ''}</td></tr>`).join('')}</table>`;
-    if (S.tables.length > 1) html += `<h3>Tables</h3><div class="tabs">${S.tables.map((t) => `<button class="hbtn" data-a="watch" data-id="${t.id === S.you.tableId ? '' : t.id}">${esc(t.name)} (${t.n})${t.id === S.you.tableId ? ', yours' : ''}</button>`).join('')}</div>`;
   } else html += `<h3>In the lobby</h3><table class="lb">${ps.map((p) => row(p, p.host ? 'host' : '')).join('')}</table>`;
   html += `<h3>What just happened</h3><div id="feed">${S.feed.slice().reverse().slice(0, 14).map((f) => `<div class="${f.type}">${esc(f.text)}</div>`).join('') || '<div>Nothing yet.</div>'}</div>`;
   put('#side', html);
@@ -517,7 +569,7 @@ document.addEventListener('click', async (e) => {
   if (a === 'hostpanel') return showHost();
   if (a === 'close') { $('#modal').hidden = true; return; }
   if (a === 'mute') { muted = !muted; store.set('hhh_mute', muted ? '1' : '0'); $('#muteBtn').textContent = muted ? 'Sound off' : 'Sound on'; if (!muted) sfx('turn'); return; }
-  if (a === 'watch') { viewTid = el.dataset.id || null; aKey = ''; return; }
+  if (a === 'watch') { viewTid = el.dataset.id || null; autoWatch = false; aKey = ''; return; }
   if (a === 'preset') {
     const A = S.actions; if (!A) return; const p = el.dataset.p, base = A.pot + A.toCall;
     return setRaise(p === 'min' ? A.minTo : p === 'max' ? A.maxTo : A.currentBet + (p === 'pot' ? base : Math.round(base / 2)));

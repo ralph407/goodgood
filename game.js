@@ -285,15 +285,17 @@ function winByFold(t, wid) {
     let best = null;
     for (const id of cands) { const e = evalHand(h.ps[id].hole.concat(h.board)); if (!best || cmp(e, best.e) > 0) best = { id, e }; }
     if (best && cmp(best.e, we) > 0) {
+      let wn = handName(we), vn = handName(best.e);
+      if (wn === vn) { const d = we.findIndex((x, k2) => x !== best.e[k2]); wn += `, ${RN[we[d]] || 'low'} kicker`; vn += `, ${RN[best.e[d]] || 'low'} kicker`; }
       const v = S.players[best.id];
       w.bluffs++; v.strikes++;
       h.show[wid] = true; h.show[best.id] = true;
       h.result.bluff = {
-        bluffer: { id: wid, name: w.name, cards: h.ps[wid].hole, hand: handName(we) },
-        victim: { id: best.id, name: v.name, cards: h.ps[best.id].hole, hand: handName(best.e), strikes: v.strikes },
+        bluffer: { id: wid, name: w.name, cards: h.ps[wid].hole, hand: wn },
+        victim: { id: best.id, name: v.name, cards: h.ps[best.id].hole, hand: vn, strikes: v.strikes },
       };
-      h.result.text = `BLUFF! ${w.name} wins ${fmt(pot)} with ${handName(we)}`;
-      feed(`BLUFF! ${w.name} bluffed ${v.name} off ${handName(best.e)} with just ${handName(we)}. Strike ${v.strikes} for ${v.name}: one more piece of clothing!`, 'bluff');
+      h.result.text = `BLUFF! ${w.name} wins ${fmt(pot)} with ${wn}`;
+      feed(`BLUFF! ${w.name} bluffed ${v.name} off ${vn} with just ${wn}. Strike ${v.strikes} for ${v.name}: one more piece of clothing!`, 'bluff');
     }
   }
   h.stage = 'done'; t.nextAt = now() + (h.result.bluff ? 9000 : 2800);
@@ -476,21 +478,9 @@ function results() {
   };
 }
 
-function view(pid, viewTid) {
-  const me = S.players[pid], real = now(), n = S.paused ? S.pausedAt : real, B = CONFIG.losers.buyin;
-  me.lastSeen = real;
-  const com = {};
-  for (const t of Object.values(S.tables)) if (t.hand && t.hand.stage !== 'done') for (const id of t.hand.order) com[id] = t.hand.ps[id].committed;
-  const players = Object.values(S.players).filter((p) => !p.kicked).map((p) => {
-    const total = p.stack + (com[p.id] || 0);
-    return { id: p.id, name: p.name, group: p.group, stack: total, strikes: p.strikes, bluffs: p.bluffs, place: p.place, tableId: p.tableId, on: p.bot || real - p.lastSeen < 8000, buyins: p.buyins, net: p.group === 'losers' ? total - p.buyins * B : 0, host: p.isHost };
-  });
-  const own = S.tables[me.tableId];
-  const t = S.tables[viewTid] || own || groupTables('main')[0] || null;
-  let table = null, actions = null, hint = null;
-  if (t) {
-    const h = t.hand;
-    table = {
+function tableView(t, pid, own, real, n) {
+  const h = t.hand;
+  return {
       id: t.id, name: t.name, group: t.group, mine: t === own,
       board: h ? h.board : [], pot: h ? potTotal(h) : 0, toAct: h ? h.toAct : null,
       timeLeft: h && h.toAct ? Math.max(0, h.deadline - n) : 0, timeTotal: S.actionSeconds * 1000,
@@ -506,7 +496,24 @@ function view(pid, viewTid) {
           win: h && h.result ? h.result.winners[id] || 0 : 0, hand: h && h.result ? h.result.hands[id] || '' : '',
         };
       }),
-    };
+  };
+}
+
+function view(pid, viewTid) {
+  const me = S.players[pid], real = now(), n = S.paused ? S.pausedAt : real, B = CONFIG.losers.buyin;
+  me.lastSeen = real;
+  const com = {};
+  for (const t of Object.values(S.tables)) if (t.hand && t.hand.stage !== 'done') for (const id of t.hand.order) com[id] = t.hand.ps[id].committed;
+  const players = Object.values(S.players).filter((p) => !p.kicked).map((p) => {
+    const total = p.stack + (com[p.id] || 0);
+    return { id: p.id, name: p.name, group: p.group, stack: total, strikes: p.strikes, bluffs: p.bluffs, place: p.place, tableId: p.tableId, on: p.bot || real - p.lastSeen < 8000, buyins: p.buyins, net: p.group === 'losers' ? total - p.buyins * B : 0, host: p.isHost };
+  });
+  const own = S.tables[me.tableId];
+  const t = S.tables[viewTid] || own || groupTables('main')[0] || null;
+  let table = null, actions = null, hint = null;
+  if (t) {
+    const h = t.hand;
+    table = tableView(t, pid, own, real, n);
     if (h && h.ps[pid] && t === own) {
       const q = h.ps[pid];
       hint = h.board.length ? { text: 'You have: ' + handName(evalHand(q.hole.concat(h.board))), tone: 'ok' } : preflopHint(q.hole);
@@ -522,7 +529,7 @@ function view(pid, viewTid) {
     prizePool: S.prizePool, payouts: CONFIG.payouts.map((x) => Math.round(S.prizePool * x)),
     settings: { levelMinutes: S.levelMinutes, actionSeconds: S.actionSeconds, startStack: CONFIG.startStack, losers: CONFIG.losers },
     players, tables: Object.values(S.tables).map((x) => ({ id: x.id, name: x.name, group: x.group, n: x.seats.length })),
-    table, actions, hint, feed: S.feed.slice(-30), results: S.phase === 'finished' ? results() : null,
+    table, others: Object.values(S.tables).filter((x) => x !== t).map((x) => tableView(x, pid, own, real, n)), actions, hint, feed: S.feed.slice(-30), results: S.phase === 'finished' ? results() : null,
   };
 }
 
