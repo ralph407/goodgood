@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Curves</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0f1b2d;--pine:#14432f;--pine-deep:#0c2c20;--cran:#a3162e;--wool:#f1e6d0;--mustard:#e0a82e;--display:'Silkscreen','Courier New',monospace;--body:'Figtree',system-ui,sans-serif;
+--knit:linear-gradient(135deg,var(--wool) 25%,transparent 25%) -8px 0/16px 16px,linear-gradient(225deg,var(--wool) 25%,transparent 25%) -8px 0/16px 16px,linear-gradient(315deg,var(--wool) 25%,transparent 25%) 0 0/16px 16px,linear-gradient(45deg,var(--wool) 25%,transparent 25%) 0 0/16px 16px,var(--cran)}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font-family:var(--body);color:var(--wool);background:radial-gradient(1200px 700px at 50% 0,#1c3150,var(--night));overflow:hidden}
+button,input{font-family:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+[hidden]{display:none!important}
+#join{position:fixed;inset:0;display:grid;place-items:center;z-index:5;padding:20px}
+.sweater{width:min(540px,100%);background:var(--pine);border-radius:18px;overflow:hidden;box-shadow:0 20px 60px #0009}
+.sweater .band{height:30px;background:var(--knit)}
+.sweater .in{padding:26px 30px 30px;text-align:center}
+h1{font-family:var(--display);font-size:40px;line-height:1.05;margin:0 0 10px}
+.sweater p{margin:0 0 18px;line-height:1.5;color:#e9dcc0}
+#name{width:100%;padding:14px 16px;font-size:20px;border-radius:10px;border:3px solid var(--wool);background:#fff;color:#1a1410;text-align:center}
+.big-btn{margin-top:14px;width:100%;padding:14px;font-family:var(--display);font-size:22px;border:0;border-radius:10px;background:var(--cran);color:#fff;box-shadow:0 5px 0 #6d0d1e}
+.big-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #6d0d1e}
+#err{color:#ffb4b4;min-height:22px;margin-top:10px}
+#app{height:100%;display:grid;grid-template-rows:auto 1fr}
+header{background:var(--pine-deep);display:flex;align-items:center;gap:20px;padding:8px 18px;position:relative;margin-bottom:10px}
+header::after{content:'';position:absolute;left:0;right:0;bottom:-10px;height:10px;background:var(--knit)}
+.brand{font-family:var(--display);font-size:22px}
+#status{font-size:15px;color:#e9dcc0}
+.grow{flex:1}
+.hbtn{background:#ffffff14;border:1px solid #ffffff33;color:var(--wool);padding:7px 12px;border-radius:8px;font-size:14px;font-weight:600}
+.hbtn:hover{background:#ffffff26}
+header input{width:60px;padding:6px;border-radius:6px;border:0;font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 270px;min-height:0;gap:10px;padding:10px}
+#arenaWrap{display:grid;place-items:center;min-height:0;min-width:0}
+#arena{position:relative;width:min(100%,calc((100vh - 110px)*1.579));aspect-ratio:1200/760;background:#0a1320;border:4px solid var(--wool);border-radius:8px;box-shadow:0 0 0 4px var(--cran),0 18px 40px #0008}
+#arena canvas{position:absolute;inset:0;width:100%;height:100%}
+#banner{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;font-family:var(--display);font-size:34px;text-shadow:0 3px 0 #000a;padding:20px;line-height:1.3}
+#banner small{display:block;font-family:var(--body);font-size:17px;font-weight:600;margin-top:10px;text-shadow:none;color:#e9dcc0}
+aside{background:#0b1524cc;border:1px solid #ffffff1c;border-radius:10px;overflow:auto;padding:12px}
+aside h3{font-family:var(--display);font-size:14px;margin:0 0 8px;color:var(--mustard);font-weight:400}
+.lb{width:100%;border-collapse:collapse;font-size:15px}
+.lb td{padding:4px;border-bottom:1px solid #ffffff12;white-space:nowrap}
+.lb td.n{max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.lb td.r{text-align:right;font-family:var(--display);color:var(--mustard)}
+.lb tr.you td.n{font-weight:800}
+.lb tr.dead td.n{opacity:.45;text-decoration:line-through}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.keys{margin-top:14px;font-size:14px;line-height:1.5;color:#d7ccb4}
+kbd{background:var(--wool);color:#1a1410;border-radius:4px;padding:1px 6px;font-weight:800;font-family:var(--body)}
+#offline{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:60;background:#ff5d5d;color:#fff;padding:8px 16px;border-radius:8px;font-weight:800}
+</style>
+</head>
+<body>
+<div id="join">
+  <div class="sweater"><div class="band"></div><div class="in">
+    <h1>Christmas Curves</h1>
+    <p>Steer your line with the left and right arrow keys. Touch a line or the wall and you are out. Last one alive wins the round.</p>
+    <input id="name" maxlength="14" placeholder="Your name" autocomplete="off">
+    <button class="big-btn" id="joinBtn">Join the game</button>
+    <div id="err"></div>
+  </div><div class="band"></div></div>
+</div>
+<div id="app" hidden>
+  <header>
+    <div class="brand">Christmas Curves</div>
+    <div id="status"></div>
+    <div class="grow"></div>
+    <span id="hostBox" hidden><label for="rounds">Rounds</label> <input id="rounds" type="number" min="1" max="30" value="10"> <button class="hbtn" id="startBtn">Start game</button> <button class="hbtn" id="resetBtn">Back to lobby</button></span>
+  </header>
+  <main>
+    <div id="arenaWrap"><div id="arena"><canvas id="trail" width="1200" height="760"></canvas><canvas id="top" width="1200" height="760"></canvas><div id="banner"></div></div></div>
+    <aside><h3>Scores</h3><table class="lb" id="scores"></table>
+      <div class="keys"><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to steer.<br>You score a point every time someone else crashes while you are still alive.</div></aside>
+  </main>
+</div>
+<div id="offline" hidden>Connection lost. Reconnecting...</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const qs = new URLSearchParams(location.search), hostKey = qs.get('host');
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+let token = qs.get('t') || store.get('curves_token'), myName = '', me = null, ws = null, S = null, spawns = [], dir = 0, sentDir = 0;
+const last = {}, heads = {};
+const tc = $('#trail').getContext('2d'), oc = $('#top').getContext('2d');
+tc.lineCap = 'round'; tc.lineWidth = 6;
+const colorOf = (id) => { const p = S && S.players.find((x) => x.id === id); return p ? p.color : '#fff'; };
+
+function connect() {
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + location.pathname.replace(/curves\/?$/, '') + 'curves-ws');
+  ws.onopen = () => { $('#offline').hidden = true; if (token || myName) ws.send(JSON.stringify({ t: 'join', name: myName, token, hostKey })); };
+  ws.onclose = () => { if (me) $('#offline').hidden = false; setTimeout(connect, 1200); };
+  ws.onmessage = (e) => handle(JSON.parse(e.data));
+}
+function handle(m) {
+  if (m.t === 'err') { token = null; $('#err').textContent = m.text; $('#join').hidden = false; $('#app').hidden = true; return; }
+  if (m.t === 'hello') { me = m.id; token = m.token; store.set('curves_token', token); $('#join').hidden = true; $('#app').hidden = false; return; }
+  if (m.t === 's') { S = m; renderSide(); renderBanner(); return; }
+  if (m.t === 'round') {
+    tc.clearRect(0, 0, 1200, 760); spawns = m.spawns;
+    for (const k in last) delete last[k]; for (const k in heads) delete heads[k];
+    for (const [id, x, y, a] of m.spawns) { last[id] = { x, y, g: 0 }; heads[id] = { x, y, a, alive: true }; }
+    return;
+  }
+  if (m.t === 'snap') { for (const id in m.trails) { let prev = null; for (const [x, y, g] of m.trails[id]) { if (prev && !g && !prev.g) seg(+id, prev, { x, y }); prev = { x, y, g }; } if (prev) { last[id] = prev; heads[id] = { x: prev.x, y: prev.y, alive: true }; } } return; }
+  if (m.t === 'k') {
+    for (const [id, x, y, g] of m.p) { const prev = last[id]; if (prev && !g && !prev.g) seg(id, prev, { x, y }); last[id] = { x, y, g }; heads[id] = { x, y, alive: true }; }
+    for (const id of m.d) if (heads[id]) heads[id].alive = false;
+  }
+}
+function seg(id, a, b) { tc.strokeStyle = colorOf(id); tc.beginPath(); tc.moveTo(a.x, a.y); tc.lineTo(b.x, b.y); tc.stroke(); }
+
+function frame() {
+  oc.clearRect(0, 0, 1200, 760);
+  if (S && (S.phase === 'countdown' || S.phase === 'playing' || S.phase === 'roundEnd')) {
+    for (const id in heads) {
+      const h = heads[id], p = S.players.find((x) => x.id === +id); if (!p) continue;
+      oc.fillStyle = h.alive ? p.color : '#666'; oc.beginPath(); oc.arc(h.x, h.y, h.alive ? 5 : 4, 0, 7); oc.fill();
+      if (+id === me && h.alive) { oc.strokeStyle = '#fff'; oc.lineWidth = 2; oc.beginPath(); oc.arc(h.x, h.y, 9, 0, 7); oc.stroke(); }
+      if (S.phase === 'countdown') {
+        const sp = spawns.find((s) => s[0] === +id);
+        if (sp) { oc.strokeStyle = p.color; oc.lineWidth = 3; oc.beginPath(); oc.moveTo(h.x, h.y); oc.lineTo(h.x + Math.cos(sp[3]) * 34, h.y + Math.sin(sp[3]) * 34); oc.stroke(); }
+        oc.font = (+id === me ? '800 20px' : '600 15px') + ' Figtree, sans-serif'; oc.textAlign = 'center'; oc.fillStyle = +id === me ? '#fff' : p.color;
+        oc.fillText(+id === me ? 'YOU (' + p.name + ')' : p.name, h.x, h.y - 16);
+      }
+    }
+  }
+  requestAnimationFrame(frame);
+}
+function renderSide() {
+  const ps = S.players.slice().sort((a, b) => b.score - a.score), playing = S.phase === 'playing' || S.phase === 'countdown' || S.phase === 'roundEnd';
+  $('#scores').innerHTML = ps.map((p) => `<tr class="${p.id === me ? 'you' : ''} ${playing && !p.alive ? 'dead' : ''}"><td class="n"><span class="dot" style="background:${p.color}"></span>${esc(p.name)}${p.id === me ? ' (you)' : ''}${p.on ? '' : ' (away)'}</td><td class="r">${p.score}</td></tr>`).join('');
+  const mine = S.players.find((p) => p.id === me);
+  $('#hostBox').hidden = !(mine && mine.host);
+  $('#startBtn').hidden = !(S.phase === 'lobby' || S.phase === 'final');
+  if (document.activeElement !== $('#rounds')) $('#rounds').value = S.rounds;
+  $('#status').textContent = S.phase === 'lobby' ? `${S.players.length} player${S.players.length === 1 ? '' : 's'} in the lobby` : S.phase === 'final' ? 'Game over' : `Round ${S.round} of ${S.rounds}`;
+}
+function renderBanner() {
+  const b = $('#banner'), name = (id) => { const p = S.players.find((x) => x.id === id); return p ? esc(p.name) : 'Nobody'; };
+  if (S.phase === 'lobby') b.innerHTML = 'Waiting for the host<small>The game starts when the host clicks Start. Steer with the arrow keys.</small>';
+  else if (S.phase === 'countdown') b.innerHTML = Math.max(1, Math.ceil(S.left / 1000)) + '<small>Find your dot. The line shows which way you will go.</small>';
+  else if (S.phase === 'roundEnd') b.innerHTML = (S.winner ? name(S.winner) + ' wins round ' + S.round : 'Nobody survived round ' + S.round) + '<small>' + (S.round >= S.rounds ? 'Final scores coming up' : 'Next round starts in a moment') + '</small>';
+  else if (S.phase === 'final') { const top = S.players.slice().sort((a, b) => b.score - a.score).slice(0, 3); b.innerHTML = (top[0] ? esc(top[0].name) + ' wins!' : 'Game over') + '<small>' + top.map((p, i) => `${i + 1}. ${esc(p.name)} (${p.score})`).join(' &nbsp; ') + '</small>'; }
+  else b.innerHTML = '';
+}
+setInterval(() => { if (S && S.phase === 'countdown') { S.left = Math.max(0, S.left - 250); renderBanner(); } }, 250);
+
+const keys = { ArrowLeft: -1, a: -1, A: -1, ArrowRight: 1, d: 1, D: 1 }, down = new Set();
+function upd() { dir = (down.has(-1) ? -1 : 0) + (down.has(1) ? 1 : 0); if (dir !== sentDir && ws && ws.readyState === 1) { sentDir = dir; ws.send(JSON.stringify({ t: 'in', d: dir })); } }
+addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; const k = keys[e.key]; if (k) { down.add(k); upd(); e.preventDefault(); } });
+addEventListener('keyup', (e) => { const k = keys[e.key]; if (k) { down.delete(k); upd(); } });
+addEventListener('blur', () => { down.clear(); upd(); });
+const hostCmd = (cmd, value) => ws.send(JSON.stringify({ t: 'host', cmd, value }));
+$('#startBtn').onclick = () => { hostCmd('rounds', $('#rounds').value); hostCmd('start'); $('#startBtn').blur(); };
+$('#resetBtn').onclick = () => { if (confirm('Stop this game and go back to the lobby?')) hostCmd('reset'); };
+$('#rounds').onchange = () => hostCmd('rounds', $('#rounds').value);
+function join() { myName = $('#name').value.trim(); if (!myName) { $('#err').textContent = 'Please enter your name'; return; } $('#err').textContent = ''; if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'join', name: myName, hostKey })); }
+$('#joinBtn').onclick = join; $('#name').addEventListener('keydown', (e) => { if (e.key === 'Enter') join(); });
+connect(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

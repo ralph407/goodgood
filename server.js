@@ -15,6 +15,7 @@ setInterval(() => { try { G.tick(); } catch (e) { console.error('tick error', e)
 setInterval(() => { try { fs.mkdirSync(path.dirname(SNAP), { recursive: true }); fs.writeFileSync(SNAP + '.tmp', G.save()); fs.renameSync(SNAP + '.tmp', SNAP); } catch (e) { /* read-only disk: play on without snapshots */ } }, 3000);
 
 const INDEX = fs.existsSync(path.join(__dirname, 'public', 'index.html')) ? path.join(__dirname, 'public', 'index.html') : path.join(__dirname, 'index.html');
+const CURVES = fs.existsSync(path.join(__dirname, 'public', 'curves.html')) ? path.join(__dirname, 'public', 'curves.html') : path.join(__dirname, 'curves.html');
 const cleanName = (s) => String(s || '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
 
 function api(route, b) {
@@ -43,7 +44,7 @@ function api(route, b) {
   return { error: 'Not found' };
 }
 
-http.createServer((req, res) => {
+const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0];
   const m = url.match(/\/api\/(\w+)$/);
   if (req.method === 'POST' && m) {
@@ -57,9 +58,15 @@ http.createServer((req, res) => {
     });
     return;
   }
+  if (req.method === 'GET' && /\/curves\/?$/.test(url)) {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(fs.readFileSync(CURVES));
+  }
   if (req.method === 'GET' && !url.includes('.')) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     return res.end(fs.readFileSync(INDEX));
   }
   res.writeHead(404); res.end();
-}).listen(PORT, () => console.log(`Ho Ho Hold'em running on port ${PORT}. Host link: /?host=${HOST_KEY}`));
+});
+require('./kurve').attach(server, HOST_KEY); // backup game: Christmas Curves at /curves
+server.listen(PORT, () => console.log(`Ho Ho Hold'em running on port ${PORT}. Host link: /?host=${HOST_KEY}`));

@@ -47,3 +47,10 @@ All numbers (blind schedule, stack, seats per table, Naughty List blinds, payout
 `npm test` plays full bot tournaments and checks that chips are never created or lost.
 
 The game state is saved to `data/state.json` every few seconds, so a server restart does not lose the game. Delete that file (or use "Reset everything") to start fresh.
+
+## Backup game: Christmas Curves
+
+If poker goes wrong, the same site has a second game at `/curves` (host link: `/curves?host=YOUR_HOST_KEY`).
+Everyone steers a line with the left and right arrow keys (or A and D). Touch a line or the wall and you are out; the last one alive wins the round. You score a point each time someone else crashes while you are still alive. The host picks the number of rounds (default 10, about 5 to 10 minutes) and clicks Start. Up to 20 players.
+
+`node test/curves.js ws://localhost:3000/curves-ws santa2026 15 3` plays three rounds with 15 bots.
